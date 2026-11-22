@@ -89,10 +89,14 @@ export function initTimeline(container, milestones) {
  * @returns {void}
  */
 export function updateMilestoneStatus(milestoneId, status) {
-  const el = document.querySelector(`.timeline-item.${milestoneId}`);
+  const el = document.querySelector<HTMLElement>(`.timeline-item.${milestoneId}`);
   if (!el) {
     return;
   }
+
+  // Clear the "current" highlight first so a milestone that moves on to
+  // "past" or "upcoming" doesn't keep the info background.
+  el.style.backgroundColor = "";
 
   if (status === "past") {
     el.style.opacity = "0.6";
@@ -116,12 +120,12 @@ export function updateMilestoneStatus(milestoneId, status) {
  * @returns {void}
  */
 export function onMilestoneClick(id, callback) {
-  const el = document.querySelector(`.timeline-item.${id}`);
+  const el = document.querySelector<HTMLElement>(`.timeline-item.${id}`);
   if (!el) {
     return;
   }
   el.addEventListener("click", () => callback(id));
-  el.addEventListener("keydown", (e) => {
+  el.addEventListener("keydown", (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       callback(id);

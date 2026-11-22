@@ -111,6 +111,17 @@ describe("timeline.js — election timeline widget", () => {
     expect(el.style.opacity).toBe("1");
   });
 
+  test('clears the "current" background when a milestone becomes past', () => {
+    const container = document.getElementById("timeline-container");
+    initTimeline(container, {});
+    updateMilestoneStatus("registrationDeadline", "current");
+    const el = document.querySelector(".registrationDeadline");
+    expect(el.style.backgroundColor).not.toBe("");
+    updateMilestoneStatus("registrationDeadline", "past");
+    expect(el.style.backgroundColor).toBe("");
+    expect(el.style.opacity).toBe("0.6");
+  });
+
   test("handles missing milestone element gracefully", () => {
     expect(() => updateMilestoneStatus("nonExistent", "current")).not.toThrow();
   });
