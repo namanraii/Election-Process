@@ -20,6 +20,9 @@
 /** @constant {string} CSS BEM block name for message bubbles */
 const MSG_CLASS = "msg";
 
+/** @type {ReturnType<typeof setTimeout>|null} Pending auto-dismiss timer for the alert banner */
+let _alertTimer: ReturnType<typeof setTimeout> | null = null;
+
 /**
  * Append a chat message bubble to the conversation log.
  * Automatically scrolls to the latest message after insertion.
@@ -87,19 +90,28 @@ export function showAlertBanner(message, durationMs = 10_000) {
   if (!banner || !textEl) {
     return;
   }
+  if (_alertTimer !== null) {
+    clearTimeout(_alertTimer);
+    _alertTimer = null;
+  }
   textEl.textContent = message;
   banner.hidden = false;
-  setTimeout(() => {
+  _alertTimer = setTimeout(() => {
+    _alertTimer = null;
     banner.hidden = true;
   }, durationMs);
 }
 
 /**
- * Hide the alert banner immediately.
+ * Hide the alert banner immediately and cancel any pending auto-dismiss timer.
  * Called by the dismiss (×) button via `dismissAlert()` in app.js.
  * @returns {void}
  */
 export function hideAlertBanner() {
+  if (_alertTimer !== null) {
+    clearTimeout(_alertTimer);
+    _alertTimer = null;
+  }
   const banner = document.getElementById("alert-banner");
   if (banner) {
     banner.hidden = true;

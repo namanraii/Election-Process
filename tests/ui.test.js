@@ -112,6 +112,38 @@ describe("ui.js — DOM rendering", () => {
     expect(() => hideAlertBanner()).not.toThrow();
   });
 
+  test("showAlertBanner resets the auto-hide timer when called again", () => {
+    const banner = document.getElementById("alert-banner");
+    const text = document.getElementById("alert-text");
+
+    showAlertBanner("First alert", 5000);
+    jest.advanceTimersByTime(4000);
+    showAlertBanner("Second alert", 5000);
+
+    jest.advanceTimersByTime(1500);
+    expect(banner.hidden).toBe(false);
+    expect(text.textContent).toBe("Second alert");
+
+    jest.advanceTimersByTime(3500);
+    expect(banner.hidden).toBe(true);
+  });
+
+  test("hideAlertBanner cancels pending auto-hide timer", () => {
+    const banner = document.getElementById("alert-banner");
+
+    showAlertBanner("First alert", 5000);
+    jest.advanceTimersByTime(3000);
+    hideAlertBanner();
+    expect(banner.hidden).toBe(true);
+
+    showAlertBanner("Second alert", 5000);
+    jest.advanceTimersByTime(2500);
+    expect(banner.hidden).toBe(false);
+
+    jest.advanceTimersByTime(2500);
+    expect(banner.hidden).toBe(true);
+  });
+
   // --- updateElectionStatus tests ---
   test("updateElectionStatus updates status text", () => {
     updateElectionStatus("Early Voting Period");
